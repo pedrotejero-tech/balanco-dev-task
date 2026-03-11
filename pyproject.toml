@@ -1,0 +1,32 @@
+[tool.poetry]
+name = "balanco-dev-task"
+version = "0.1.0"
+description = "Fetch Top 10 Sweden movies from TMDB and write them to Google Sheets"
+authors = ["Pedro Tejero"]
+readme = "README.md"
+packages = [{ include = "src" }]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+pydantic = "^2.7"
+pydantic-settings = "^2.3"
+requests = "^2.32"
+tenacity = "^8.3"
+google-api-python-client = "^2.131"
+google-auth = "^2.29"
+python-dotenv = "^1.0"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.2"
+pytest-mock = "^3.14"
+responses = "^0.25"
+
+[tool.poetry.scripts]
+run = "src.main:main"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
