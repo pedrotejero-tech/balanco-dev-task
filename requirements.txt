@@ -1,7 +1,7 @@
-pydantic>=2.7
-pydantic-settings>=2.3
-requests>=2.32
-tenacity>=8.3
-google-api-python-client>=2.131
-google-auth>=2.29
-python-dotenv>=1.0
+pydantic>=2.7,<3
+pydantic-settings>=2.3,<3
+requests>=2.32,<3
+tenacity>=8.3,<9
+google-api-python-client>=2.131,<3
+google-auth>=2.29,<3
+python-dotenv>=1.0,<2
