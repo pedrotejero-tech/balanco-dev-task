@@ -99,6 +99,7 @@ def main() -> None:
         sheets_client: SheetsClient = SheetsClient(
             credentials_path=settings.google_sheets_credentials_path,
             sheet_id=settings.google_sheet_id,
+            token_path=settings.google_oauth_token_path,
         )
         service: MovieService = MovieService(tmdb_client, sheets_client)
         service.run(search_params, sheet_range=args.sheet_range)

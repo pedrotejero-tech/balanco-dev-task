@@ -89,7 +89,7 @@ Manages a persistent `requests.Session` with bearer-token authentication. Expose
 
 ### `src/clients/sheets_client.py` — Google Sheets Client
 
-Authenticates via a Google service account and exposes two methods:
+Authenticates via OAuth 2.0 user credentials. On first run a browser window opens for Google login; the resulting token is cached in `token.json` and refreshed automatically on subsequent runs. Exposes two methods:
 - `clear_range()` — clears existing data before writing
 - `write_rows()` — writes a 2D list of values to a specified range
 
@@ -113,7 +113,7 @@ Parses CLI arguments, builds `SearchParams`, wires up clients and service, and r
 - Python 3.11+
 - [Poetry](https://python-poetry.org/docs/#installation)
 - A [TMDB account](https://www.themoviedb.org/signup) with an API read access token
-- A Google Cloud project with the Sheets API enabled and a service account JSON key
+- A Google Cloud project with the Sheets API enabled and an OAuth 2.0 client credentials JSON file
 
 ### Installation
 
@@ -138,17 +138,19 @@ cp .env.example .env
 |---|---|---|
 | `TMDB_API_KEY` | TMDB API v3 read access token | `eyJhbGciOi...` |
 | `TMDB_REGION` | Default ISO 3166-1 region code | `SE` |
-| `GOOGLE_SHEETS_CREDENTIALS_PATH` | Path to service account JSON file | `./credentials.json` |
+| `GOOGLE_SHEETS_CREDENTIALS_PATH` | Path to the OAuth 2.0 client secrets JSON file | `./client_secret.json` |
 | `GOOGLE_SHEET_ID` | Target Google Sheets spreadsheet ID | `1BxiMVs0XRA...` |
+| `GOOGLE_OAUTH_TOKEN_PATH` | Where to cache the OAuth token between runs (auto-created) | `token.json` |
 
 > **Note:** The `.env` file and any `*.json` credential files are git-ignored and must never be committed.
 
 ### Google Sheets setup
 
 1. Create a Google Cloud project and enable the **Google Sheets API**.
-2. Create a **service account** and download its JSON key file.
-3. Share your target spreadsheet with the service account email (grant Editor access).
-4. Set `GOOGLE_SHEETS_CREDENTIALS_PATH` to the path of the downloaded JSON key.
+2. Go to **APIs & Services → Credentials** and create an **OAuth 2.0 Client ID** (Desktop app type).
+3. Download the client secrets JSON and set `GOOGLE_SHEETS_CREDENTIALS_PATH` to its path.
+4. On the first run a browser window will open — log in with the Google account that owns the spreadsheet and grant access.
+5. The resulting token is saved to `token.json` (or the path in `GOOGLE_OAUTH_TOKEN_PATH`) and reused on all subsequent runs.
 
 ## Usage
 

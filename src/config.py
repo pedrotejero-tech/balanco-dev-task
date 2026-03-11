@@ -31,6 +31,7 @@ class Settings(BaseSettings):
     tmdb_region: str = "SE"
     google_sheets_credentials_path: str
     google_sheet_id: str
+    google_oauth_token_path: str = "token.json"
 
     model_config = SettingsConfigDict(env_file=".env")
 

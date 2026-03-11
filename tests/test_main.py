@@ -62,12 +62,15 @@ class TestMain:
         mock_settings.tmdb_region = "SE"
         mock_settings.google_sheets_credentials_path = "/tmp/creds.json"
         mock_settings.google_sheet_id = "sheet-id"
+        mock_settings.google_oauth_token_path = "token.json"
         mock_get_settings.return_value = mock_settings
 
         main()
 
         mock_tmdb_cls.assert_called_once_with(api_key="key")
         mock_sheets_cls.assert_called_once_with(
-            credentials_path="/tmp/creds.json", sheet_id="sheet-id"
+            credentials_path="/tmp/creds.json",
+            sheet_id="sheet-id",
+            token_path="token.json",
         )
         mock_service_cls.return_value.run.assert_called_once()

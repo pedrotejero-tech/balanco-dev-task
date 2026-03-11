@@ -13,12 +13,13 @@ def _build_mock_sheets_client() -> tuple[SheetsClient, MagicMock]:
         Tuple of (client, mock_sheets_resource).
     """
     with patch(
-        "src.clients.sheets_client.Credentials.from_service_account_file"
-    ), patch("src.clients.sheets_client.build") as mock_build:
+        "src.clients.sheets_client._get_oauth_credentials"
+    ) as mock_creds, patch("src.clients.sheets_client.build") as mock_build:
+        mock_creds.return_value = MagicMock()
         mock_sheets: MagicMock = MagicMock()
         mock_build.return_value.spreadsheets.return_value = mock_sheets
         client = SheetsClient(
-            credentials_path="/fake/creds.json", sheet_id="sheet-id"
+            credentials_path="/fake/client_secret.json", sheet_id="sheet-id"
         )
     return client, mock_sheets
 

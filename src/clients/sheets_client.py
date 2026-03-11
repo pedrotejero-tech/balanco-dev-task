@@ -1,9 +1,13 @@
 """Google Sheets API client."""
 
+import json
 import logging
+import os
 from typing import Any
 
-from google.oauth2.service_account import Credentials
+from google.auth.transport.requests import Request
+from google.oauth2.credentials import Credentials
+from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build, Resource
 from googleapiclient.errors import HttpError
 from tenacity import (
@@ -25,20 +29,54 @@ def _is_retryable_http_error(exc: BaseException) -> bool:
     return False
 
 
+def _get_oauth_credentials(client_secrets_path: str, token_path: str) -> Credentials:
+    """Load or refresh OAuth 2.0 user credentials, running the browser flow if needed.
+
+    Args:
+        client_secrets_path: Path to the OAuth 2.0 client secrets JSON file.
+        token_path: Path where the access/refresh token is cached between runs.
+
+    Returns:
+        Valid OAuth 2.0 credentials.
+    """
+    creds: Credentials | None = None
+
+    if os.path.exists(token_path):
+        creds = Credentials.from_authorized_user_file(token_path, _SCOPES)
+
+    if not creds or not creds.valid:
+        if creds and creds.expired and creds.refresh_token:
+            logger.info("Refreshing expired OAuth token")
+            creds.refresh(Request())
+        else:
+            logger.info("Running OAuth 2.0 browser flow")
+            flow: InstalledAppFlow = InstalledAppFlow.from_client_secrets_file(
+                client_secrets_path, _SCOPES
+            )
+            creds = flow.run_local_server(port=0)
+
+        with open(token_path, "w") as token_file:
+            token_file.write(creds.to_json())
+        logger.info("OAuth token saved to %s", token_path)
+
+    return creds
+
+
 class SheetsClient:
     """Low-level client for the Google Sheets v4 API."""
 
-    def __init__(self, credentials_path: str, sheet_id: str) -> None:
-        """Initialise with service-account credentials and a target sheet.
+    def __init__(
+        self, credentials_path: str, sheet_id: str, token_path: str = "token.json"
+    ) -> None:
+        """Initialise with OAuth 2.0 credentials and a target sheet.
 
         Args:
-            credentials_path: Path to the service-account JSON file.
+            credentials_path: Path to the OAuth 2.0 client secrets JSON file.
             sheet_id: Google Sheets spreadsheet ID.
+            token_path: Path to cache the access/refresh token between runs.
         """
         self._sheet_id: str = sheet_id
-        creds: Credentials = Credentials.from_service_account_file(
-            credentials_path, scopes=_SCOPES
-        )
+        creds: Credentials = _get_oauth_credentials(credentials_path, token_path)
         service: Resource = build("sheets", "v4", credentials=creds)
         self._sheets: Any = service.spreadsheets()
 
